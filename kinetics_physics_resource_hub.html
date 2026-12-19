@@ -1,0 +1,1330 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kinetics — Physics Resource Hub & Interactive Library</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            // Strict 3-color + neutrals palette: Warm White, Graphite/Black, Slate Gray, Scientific Cobalt Blue
+            'paper': '#FAF9F6',
+            'paper-card': '#FFFFFF',
+            'paper-soft': '#F2F1EC',
+            'ink': '#111215',
+            'ink-muted': '#555A64',
+            'ink-subtle': '#7D838F',
+            'rule': '#E5E4DE',
+            'cobalt': '#1E40AF',
+            'cobalt-light': '#EFF4FF',
+            'cobalt-border': '#C7D7FE',
+          },
+          fontFamily: {
+            'sans': ['"DM Sans"', '"Inter"', 'system-ui', 'sans-serif'],
+            'mono': ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- DM Sans & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      background-color: #FAF9F6;
+      color: #111215;
+      overflow-x: hidden;
+    }
+
+    /* Feathered Top-to-Downward Glass Navbar (Light Theme adaptation of ref HTML) */
+    .navbar-top-blur-light {
+      background: linear-gradient(
+        180deg,
+        rgba(250, 249, 246, 0.90) 0%,
+        rgba(250, 249, 246, 0.58) 62%,
+        transparent 100%
+      );
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      mask-image: linear-gradient(180deg, #000000 70%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, #000000 70%, transparent 100%);
+    }
+
+    /* Scientific Dot Matrix & Subtle Blueprint Grid */
+    .physics-dot-grid {
+      background-image: radial-gradient(rgba(17, 18, 21, 0.10) 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+
+    /* Hero Hexagon Portal (signature shape from ref HTML) */
+    .hero-hexagon-portal {
+      clip-path: polygon(50% 3%, 93% 26%, 93% 74%, 50% 97%, 7% 74%, 7% 26%);
+      transform: rotate(7deg);
+    }
+
+    /* Soft Scientific Blue & Warm Gray Radial Backdrop */
+    .hero-light-atmosphere {
+      background-color: #FAF9F6;
+      background-image:
+        radial-gradient(ellipse 58% 48% at 15% -5%, rgba(30, 64, 175, 0.08) 0%, transparent 72%),
+        radial-gradient(ellipse 52% 46% at 88% 8%, rgba(30, 64, 175, 0.06) 0%, transparent 68%),
+        radial-gradient(ellipse 65% 40% at 50% 100%, #FAF9F6 25%, transparent 85%);
+    }
+
+    /* Flowing Blueprint Divider Line */
+    @keyframes flowLine {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .flowing-physics-line {
+      height: 1px;
+      width: 100%;
+      background: linear-gradient(
+        90deg,
+        transparent 0%,
+        rgba(30, 64, 175, 0.35) 28%,
+        rgba(17, 18, 21, 0.25) 50%,
+        rgba(30, 64, 175, 0.35) 72%,
+        transparent 100%
+      );
+      background-size: 200% 100%;
+      animation: flowLine 9s ease-in-out infinite;
+    }
+
+    /* Orbital Ring Animation */
+    @keyframes slowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .orbit-ring {
+      animation: slowSpin 42s linear infinite;
+    }
+
+    /* Pill CTA & Circle Buttons */
+    .kinetics-pill-cta {
+      background-color: #111215;
+      color: #FAF9F6;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+                  background-color 220ms ease,
+                  box-shadow 220ms ease;
+    }
+    .kinetics-pill-cta:hover {
+      background-color: #1E40AF;
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(30, 64, 175, 0.22);
+    }
+
+    .kinetics-circle-btn {
+      border: 1px solid #E5E4DE;
+      background: rgba(255, 255, 255, 0.85);
+      transition: all 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .kinetics-circle-btn:hover {
+      border-color: #1E40AF;
+      color: #1E40AF;
+      background: #FFFFFF;
+      transform: translateY(-1px);
+    }
+
+    /* Styled Command Search Bar */
+    .search-shell {
+      transition: border-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+    }
+    .search-shell:hover {
+      border-color: #1E40AF;
+      box-shadow: 0 10px 30px rgba(17, 18, 21, 0.06);
+    }
+
+    /* Card Hover Lift */
+    .resource-card {
+      transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+                  border-color 260ms ease,
+                  box-shadow 260ms ease;
+    }
+    .resource-card:hover {
+      transform: translateY(-3px);
+      border-color: #C7D7FE;
+      box-shadow: 0 16px 36px rgba(17, 18, 21, 0.05);
+    }
+
+    /* Reveal Animations */
+    @keyframes revealUp {
+      0% { opacity: 0; transform: translateY(18px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .reveal-item {
+      opacity: 0;
+      transform: translateY(18px);
+    }
+    .reveal-item.is-visible {
+      animation: revealUp 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .delay-100 { animation-delay: 90ms !important; }
+    .delay-200 { animation-delay: 180ms !important; }
+    .delay-300 { animation-delay: 270ms !important; }
+
+    /* Rotating Formula / Phrase */
+    @keyframes phraseSwap {
+      0% { opacity: 0; transform: translateY(6px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .phrase-animate {
+      animation: phraseSwap 500ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Active Filter Chip */
+    .filter-chip.active {
+      background-color: #111215;
+      color: #FAF9F6;
+      border-color: #111215;
+    }
+
+    /* Search Modal Backdrop */
+    #search-modal {
+      transition: opacity 180ms ease;
+    }
+    #toast-msg {
+      transition: opacity 250ms ease, transform 250ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  </style>
+</head>
+<body class="bg-paper text-ink antialiased selection:bg-cobalt/15 selection:text-cobalt">
+
+  <!-- =========================================================
+       TOP FEATHERED GLASS NAVBAR (Ref HTML style, Light Theme)
+  ========================================================== -->
+  <header class="fixed inset-x-0 top-0 z-50 h-20 pointer-events-none">
+    <div class="navbar-top-blur-light absolute inset-0"></div>
+    <div class="relative z-10 max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-4 pointer-events-auto">
+      
+      <!-- Brand Logo -->
+      <a href="#top" class="inline-flex items-center gap-2.5 text-lg font-semibold tracking-tight text-ink hover:opacity-80 transition-opacity">
+        <span class="w-8 h-8 rounded-full bg-cobalt text-white inline-flex items-center justify-center shadow-sm">
+          <i data-lucide="atom" class="w-4 h-4"></i>
+        </span>
+        <span>Kinetics<span class="text-cobalt">.</span></span>
+      </a>
+
+      <!-- Center Desktop Navigation -->
+      <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-7">
+        <a href="#resources" class="text-sm font-medium text-ink-muted hover:text-ink transition-colors">Resources</a>
+        <a href="#demos" class="text-sm font-medium text-ink-muted hover:text-ink transition-colors">Demo Pages</a>
+        <a href="#constants" class="text-sm font-medium text-ink-muted hover:text-ink transition-colors">Constants</a>
+        <a href="#tracks" class="text-sm font-medium text-ink-muted hover:text-ink transition-colors">Tracks</a>
+      </nav>
+
+      <!-- Right Actions: Styled Search Button + Circle Buttons + CTA -->
+      <div class="hidden md:flex items-center gap-2.5">
+        <button 
+          type="button" 
+          onclick="openSearchModal()"
+          aria-label="Open search"
+          class="search-shell group inline-flex items-center gap-2.5 rounded-full border border-rule bg-paper-card/90 backdrop-blur-md pl-3.5 pr-2.5 py-1.5 text-sm text-ink-muted cursor-pointer"
+        >
+          <i data-lucide="search" class="w-4 h-4 text-ink-subtle group-hover:text-cobalt transition-colors"></i>
+          <span class="text-xs font-medium text-ink-muted group-hover:text-ink transition-colors">Search physics...</span>
+          <kbd class="ml-1 inline-flex items-center gap-0.5 rounded-full border border-rule bg-paper-soft px-2 py-0.5 font-mono text-[10px] font-medium text-ink-subtle">
+            ⌘K
+          </kbd>
+        </button>
+
+        <a href="#demos" aria-label="Interactive labs" class="kinetics-circle-btn w-9 h-9 rounded-full inline-flex items-center justify-center text-ink">
+          <i data-lucide="flask-conical" class="w-4 h-4"></i>
+        </a>
+
+        <a href="#resources" class="kinetics-pill-cta rounded-full px-5 py-2 text-sm font-medium inline-flex items-center gap-1.5">
+          <span>Explore Hub</span>
+          <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+        </a>
+      </div>
+
+      <!-- Mobile Right Controls -->
+      <div class="flex md:hidden items-center gap-2">
+        <button 
+          type="button" 
+          onclick="openSearchModal()" 
+          aria-label="Search resources"
+          class="kinetics-circle-btn w-10 h-10 rounded-full inline-flex items-center justify-center text-ink"
+        >
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+        <button 
+          id="mobile-menu-btn" 
+          type="button" 
+          aria-label="Open menu"
+          class="kinetics-circle-btn w-10 h-10 rounded-full inline-flex items-center justify-center text-ink"
+        >
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Navigation Drawer -->
+  <div id="mobile-drawer" class="hidden fixed inset-0 z-50 bg-paper/98 backdrop-blur-xl flex flex-col items-center justify-center gap-7 p-8 md:hidden">
+    <button id="mobile-close-btn" type="button" aria-label="Close menu" class="absolute top-6 right-6 kinetics-circle-btn w-11 h-11 rounded-full inline-flex items-center justify-center text-ink">
+      <i data-lucide="x" class="w-5 h-5"></i>
+    </button>
+    <a href="#resources" class="mobile-nav-link text-2xl font-medium text-ink hover:text-cobalt transition-colors">Resources</a>
+    <a href="#demos" class="mobile-nav-link text-2xl font-medium text-ink hover:text-cobalt transition-colors">Demo Pages</a>
+    <a href="#constants" class="mobile-nav-link text-2xl font-medium text-ink hover:text-cobalt transition-colors">Constants</a>
+    <a href="#tracks" class="mobile-nav-link text-2xl font-medium text-ink hover:text-cobalt transition-colors">Tracks</a>
+    <button type="button" onclick="openSearchModal(); document.getElementById('mobile-drawer').classList.add('hidden');" class="kinetics-pill-cta rounded-full px-8 py-3 text-base font-medium inline-flex items-center gap-2 mt-2">
+      <i data-lucide="search" class="w-4 h-4"></i>
+      <span>Search Library</span>
+    </button>
+  </div>
+
+  <main id="top">
+
+    <!-- =========================================================
+         HERO SECTION (Hexagon Dot Portal + Orbital Ring + Big Search)
+    ========================================================== -->
+    <section class="relative min-h-[94svh] hero-light-atmosphere flex flex-col justify-between overflow-hidden pt-20">
+
+      <!-- Centered Hexagon Dot-Matrix Portal (inspired by ref HTML) -->
+      <div aria-hidden="true" class="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+        <div class="hero-hexagon-portal w-[320px] h-[320px] sm:w-[460px] sm:h-[460px] lg:w-[560px] lg:h-[560px] bg-paper-card/65 physics-dot-grid border border-rule shadow-[0_20px_80px_rgba(30,64,175,0.06)]"></div>
+        <!-- Subtle Rotating Dashed Orbital Ring -->
+        <svg class="orbit-ring absolute w-[390px] h-[390px] sm:w-[540px] sm:h-[540px] lg:w-[660px] lg:h-[660px] opacity-30 text-cobalt" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="94" stroke="currentColor" stroke-width="0.4" stroke-dasharray="3 5" />
+          <circle cx="100" cy="6" r="2.2" fill="currentColor" />
+          <circle cx="100" cy="194" r="1.5" fill="#111215" />
+        </svg>
+      </div>
+
+      <!-- Main Hero Content -->
+      <div class="relative z-10 flex-1 max-w-4xl mx-auto px-5 sm:px-6 lg:px-8 flex flex-col items-center justify-center text-center py-14 sm:py-20">
+        
+        <!-- Eyebrow Badge -->
+        <div class="reveal-item inline-flex items-center gap-2 rounded-full border border-cobalt-border bg-cobalt-light/85 backdrop-blur-sm px-4 py-1.5 mb-7">
+          <span class="w-1.5 h-1.5 rounded-full bg-cobalt animate-pulse"></span>
+          <span class="text-xs font-semibold tracking-wider uppercase text-cobalt">Open Physics Archive • 2026</span>
+        </div>
+
+        <!-- Headline -->
+        <h1 class="reveal-item delay-100 text-5xl sm:text-6xl lg:text-[78px] font-semibold tracking-[-0.035em] leading-[1.03] text-ink text-balance mb-5">
+          Physics, distilled for<br class="hidden sm:block" />
+          <span class="text-cobalt">curious minds.</span>
+        </h1>
+
+        <!-- Dynamic Formula / Topic Line -->
+        <div class="reveal-item delay-200 h-9 flex items-center justify-center mb-5">
+          <p class="font-mono text-sm sm:text-base text-ink-muted">
+            Exploring <span id="dynamic-formula" class="text-ink font-medium phrase-animate">F = ma  •  Classical Mechanics</span>
+          </p>
+        </div>
+
+        <p class="reveal-item delay-200 text-base sm:text-lg text-ink-muted max-w-xl leading-relaxed mb-9">
+          A curated, distraction-free hub of interactive HTML demo pages, equation sheets, visual simulations, and structured notes.
+        </p>
+
+        <!-- Centerpiece Award-Winning Search Trigger Bar -->
+        <div class="reveal-item delay-300 w-full max-w-xl mb-8">
+          <button 
+            type="button"
+            onclick="openSearchModal()"
+            class="search-shell w-full flex items-center justify-between gap-3 rounded-2xl border border-rule bg-paper-card p-2 pl-5 shadow-[0_12px_36px_rgba(17,18,21,0.05)] cursor-pointer text-left"
+          >
+            <div class="flex items-center gap-3 min-w-0">
+              <i data-lucide="search" class="w-5 h-5 text-cobalt shrink-0"></i>
+              <span class="text-sm sm:text-base text-ink-subtle truncate">Search kinematics, Maxwell, quantum, demos...</span>
+            </div>
+            <span class="shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-ink text-paper px-4 py-2.5 text-xs sm:text-sm font-medium">
+              <span>Search</span>
+              <kbd class="hidden sm:inline-block rounded bg-white/15 px-1.5 py-0.5 font-mono text-[10px]">⌘K</kbd>
+            </span>
+          </button>
+
+          <!-- Quick Topic Pills -->
+          <div class="flex flex-wrap items-center justify-center gap-2 mt-4">
+            <span class="text-xs text-ink-subtle mr-1">Popular:</span>
+            <button type="button" onclick="quickFilter('Mechanics')" class="rounded-full border border-rule bg-paper-card/80 hover:border-cobalt hover:text-cobalt px-3 py-1 text-xs font-medium text-ink-muted transition-colors">Mechanics</button>
+            <button type="button" onclick="quickFilter('Electromagnetism')" class="rounded-full border border-rule bg-paper-card/80 hover:border-cobalt hover:text-cobalt px-3 py-1 text-xs font-medium text-ink-muted transition-colors">Electromagnetism</button>
+            <button type="button" onclick="quickFilter('Quantum')" class="rounded-full border border-rule bg-paper-card/80 hover:border-cobalt hover:text-cobalt px-3 py-1 text-xs font-medium text-ink-muted transition-colors">Quantum</button>
+            <button type="button" onclick="quickFilter('Optics')" class="rounded-full border border-rule bg-paper-card/80 hover:border-cobalt hover:text-cobalt px-3 py-1 text-xs font-medium text-ink-muted transition-colors">Optics</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Flowing Divider & 4-Column Metadata Strip (from ref HTML) -->
+      <div class="relative z-10 w-full mt-auto">
+        <div class="flowing-physics-line" aria-hidden="true"></div>
+        <div class="bg-paper-card/80 backdrop-blur-md">
+          <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-rule">
+            <div class="py-5 lg:py-6 lg:pr-6 flex flex-col gap-1">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">Interactive Demos</span>
+              <span class="text-sm sm:text-base text-ink font-semibold tabular-nums">4 Live HTML Labs</span>
+            </div>
+            <div class="py-5 lg:py-6 pl-4 lg:px-6 flex flex-col gap-1 border-l lg:border-l-0 border-rule">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">Curated Modules</span>
+              <span class="text-sm sm:text-base text-ink font-semibold tabular-nums">8 Core Resources</span>
+            </div>
+            <div class="py-5 lg:py-6 lg:px-6 flex flex-col gap-1">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">Fundamental Constants</span>
+              <span class="text-sm sm:text-base text-ink font-semibold font-mono">c, ħ, G, k_B, ε₀</span>
+            </div>
+            <div class="py-5 lg:py-6 pl-4 lg:pl-6 flex flex-col gap-1 border-l lg:border-l-0 border-rule">
+              <span class="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-subtle">Access Model</span>
+              <span class="text-sm sm:text-base text-cobalt font-semibold">Free &amp; Open Source</span>
+            </div>
+          </div>
+        </div>
+        <div class="flowing-physics-line" aria-hidden="true"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         RESOURCE DIRECTORY (Filterable Grid of Styled Resource Links)
+    ========================================================== -->
+    <section id="resources" class="py-20 sm:py-28 bg-paper">
+      <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+
+        <!-- Section Header + Filter Pills -->
+        <div class="reveal-item flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="max-w-xl">
+            <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-cobalt mb-2.5">
+              <i data-lucide="library" class="w-4 h-4"></i>
+              <span>Curated Library</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink">
+              Resource directory &amp; notes
+            </h2>
+          </div>
+
+          <!-- Inline Category Filter -->
+          <div class="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter physics topics">
+            <button type="button" data-filter="All" class="filter-chip active rounded-full border border-rule bg-paper-card px-4 py-1.5 text-xs font-medium text-ink-muted hover:text-ink transition-colors">All</button>
+            <button type="button" data-filter="Mechanics" class="filter-chip rounded-full border border-rule bg-paper-card px-4 py-1.5 text-xs font-medium text-ink-muted hover:text-ink transition-colors">Mechanics</button>
+            <button type="button" data-filter="Electromagnetism" class="filter-chip rounded-full border border-rule bg-paper-card px-4 py-1.5 text-xs font-medium text-ink-muted hover:text-ink transition-colors">E&amp;M</button>
+            <button type="button" data-filter="Quantum" class="filter-chip rounded-full border border-rule bg-paper-card px-4 py-1.5 text-xs font-medium text-ink-muted hover:text-ink transition-colors">Quantum</button>
+            <button type="button" data-filter="Optics" class="filter-chip rounded-full border border-rule bg-paper-card px-4 py-1.5 text-xs font-medium text-ink-muted hover:text-ink transition-colors">Optics</button>
+            <button type="button" data-filter="Thermo" class="filter-chip rounded-full border border-rule bg-paper-card px-4 py-1.5 text-xs font-medium text-ink-muted hover:text-ink transition-colors">Thermo</button>
+          </div>
+        </div>
+
+        <!-- Resource Cards Grid (Populated via JS for instant filtering) -->
+        <div id="resource-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <!-- Injected by script -->
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =========================================================
+         INTERACTIVE DEMO HTML PAGES (Live Single-File Previews)
+    ========================================================== -->
+    <section id="demos" class="py-20 sm:py-28 bg-paper-soft border-y border-rule">
+      <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+
+        <div class="reveal-item flex flex-col sm:flex-row sm:items-end justify-between gap-6 mb-12">
+          <div class="max-w-xl">
+            <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-cobalt mb-2.5">
+              <i data-lucide="play-circle" class="w-4 h-4"></i>
+              <span>Interactive HTML Pages</span>
+            </div>
+            <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink">
+              Launch demo lab pages
+            </h2>
+          </div>
+          <p class="text-sm sm:text-base text-ink-muted max-w-xs">
+            Every demo opens inside an instant, clean reading &amp; simulation drawer right inside this hub.
+          </p>
+        </div>
+
+        <!-- Demo Pages Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+          <!-- Demo 1: Projectile Motion Lab -->
+          <article class="resource-card reveal-item rounded-2xl border border-rule bg-paper-card p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-cobalt-light border border-cobalt-border text-cobalt inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="move-up-right" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="font-mono text-[11px] font-medium text-cobalt uppercase tracking-wider">demo/kinematics-lab.html</span>
+                  <h3 class="text-xl font-semibold text-ink">Projectile Motion Simulator</h3>
+                </div>
+              </div>
+              <span class="rounded-full bg-paper-soft border border-rule px-2.5 py-1 font-mono text-[11px] text-ink-muted">Live Canvas</span>
+            </div>
+
+            <p class="text-sm text-ink-muted leading-relaxed">
+              Adjust launch velocity and elevation angle to visualize parabolic trajectories, range, peak height, and time of flight in real time.
+            </p>
+
+            <div class="flex items-center justify-between pt-4 border-t border-rule">
+              <span class="font-mono text-xs text-ink-subtle">R = v₀² sin(2θ) / g</span>
+              <button type="button" onclick="openDemo('projectile')" class="kinetics-pill-cta rounded-full px-5 py-2 text-xs font-medium inline-flex items-center gap-1.5">
+                <span>Open Demo</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- Demo 2: Wave Superposition & Interference -->
+          <article class="resource-card reveal-item delay-100 rounded-2xl border border-rule bg-paper-card p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-cobalt-light border border-cobalt-border text-cobalt inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="activity" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="font-mono text-[11px] font-medium text-cobalt uppercase tracking-wider">demo/wave-interference.html</span>
+                  <h3 class="text-xl font-semibold text-ink">Harmonic Wave Superposition</h3>
+                </div>
+              </div>
+              <span class="rounded-full bg-paper-soft border border-rule px-2.5 py-1 font-mono text-[11px] text-ink-muted">Live Canvas</span>
+            </div>
+
+            <p class="text-sm text-ink-muted leading-relaxed">
+              Combine two sinusoidal waves with custom frequencies and phase shifts to observe constructive and destructive interference patterns.
+            </p>
+
+            <div class="flex items-center justify-between pt-4 border-t border-rule">
+              <span class="font-mono text-xs text-ink-subtle">y = A₁sin(k₁x) + A₂sin(k₂x+φ)</span>
+              <button type="button" onclick="openDemo('wave')" class="kinetics-pill-cta rounded-full px-5 py-2 text-xs font-medium inline-flex items-center gap-1.5">
+                <span>Open Demo</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- Demo 3: Simple Pendulum Explorer -->
+          <article class="resource-card reveal-item rounded-2xl border border-rule bg-paper-card p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-cobalt-light border border-cobalt-border text-cobalt inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="timer" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="font-mono text-[11px] font-medium text-cobalt uppercase tracking-wider">demo/pendulum-period.html</span>
+                  <h3 class="text-xl font-semibold text-ink">Simple Pendulum Lab</h3>
+                </div>
+              </div>
+              <span class="rounded-full bg-paper-soft border border-rule px-2.5 py-1 font-mono text-[11px] text-ink-muted">Live Calculator</span>
+            </div>
+
+            <p class="text-sm text-ink-muted leading-relaxed">
+              Compare oscillation periods across Earth, Moon, and Mars while sweeping string length from 0.2m to 5.0m.
+            </p>
+
+            <div class="flex items-center justify-between pt-4 border-t border-rule">
+              <span class="font-mono text-xs text-ink-subtle">T = 2π √(L / g)</span>
+              <button type="button" onclick="openDemo('pendulum')" class="kinetics-pill-cta rounded-full px-5 py-2 text-xs font-medium inline-flex items-center gap-1.5">
+                <span>Open Demo</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </article>
+
+          <!-- Demo 4: Ideal Gas Law Reference Page -->
+          <article class="resource-card reveal-item delay-100 rounded-2xl border border-rule bg-paper-card p-6 sm:p-8 flex flex-col justify-between gap-6">
+            <div class="flex items-start justify-between gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-cobalt-light border border-cobalt-border text-cobalt inline-flex items-center justify-center shrink-0">
+                  <i data-lucide="flame" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <span class="font-mono text-[11px] font-medium text-cobalt uppercase tracking-wider">demo/ideal-gas-notes.html</span>
+                  <h3 class="text-xl font-semibold text-ink">Ideal Gas &amp; Entropy Guide</h3>
+                </div>
+              </div>
+              <span class="rounded-full bg-paper-soft border border-rule px-2.5 py-1 font-mono text-[11px] text-ink-muted">Interactive Note</span>
+            </div>
+
+            <p class="text-sm text-ink-muted leading-relaxed">
+              Interactive pressure calculator with isothermal and adiabatic reference formulas designed for quick exam revision.
+            </p>
+
+            <div class="flex items-center justify-between pt-4 border-t border-rule">
+              <span class="font-mono text-xs text-ink-subtle">PV = nRT</span>
+              <button type="button" onclick="openDemo('gas')" class="kinetics-pill-cta rounded-full px-5 py-2 text-xs font-medium inline-flex items-center gap-1.5">
+                <span>Open Demo</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </article>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         FUNDAMENTAL CONSTANTS (Quick Copy Reference Table)
+    ========================================================== -->
+    <section id="constants" class="py-20 sm:py-24 bg-paper">
+      <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+        <div class="reveal-item flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-cobalt mb-2">
+              <i data-lucide="hash" class="w-4 h-4"></i>
+              <span>Quick Reference</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-semibold tracking-[-0.02em] text-ink">Fundamental constants</h2>
+          </div>
+          <p class="text-sm text-ink-muted">Click any constant to copy its value to your clipboard.</p>
+        </div>
+
+        <div class="reveal-item grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button type="button" onclick="copyValue('2.99792458e8', 'Speed of light (c)')" class="group text-left rounded-xl border border-rule bg-paper-card hover:border-cobalt p-5 transition-all cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-lg font-semibold text-cobalt">c</span>
+              <i data-lucide="copy" class="w-4 h-4 text-ink-subtle group-hover:text-cobalt transition-colors"></i>
+            </div>
+            <div class="text-sm font-medium text-ink mb-1">Speed of Light</div>
+            <div class="font-mono text-xs text-ink-muted">2.998 × 10⁸ m/s</div>
+          </button>
+
+          <button type="button" onclick="copyValue('6.62607015e-34', 'Planck constant (h)')" class="group text-left rounded-xl border border-rule bg-paper-card hover:border-cobalt p-5 transition-all cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-lg font-semibold text-cobalt">h</span>
+              <i data-lucide="copy" class="w-4 h-4 text-ink-subtle group-hover:text-cobalt transition-colors"></i>
+            </div>
+            <div class="text-sm font-medium text-ink mb-1">Planck Constant</div>
+            <div class="font-mono text-xs text-ink-muted">6.626 × 10⁻³⁴ J·s</div>
+          </button>
+
+          <button type="button" onclick="copyValue('6.67430e-11', 'Gravitational constant (G)')" class="group text-left rounded-xl border border-rule bg-paper-card hover:border-cobalt p-5 transition-all cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-lg font-semibold text-cobalt">G</span>
+              <i data-lucide="copy" class="w-4 h-4 text-ink-subtle group-hover:text-cobalt transition-colors"></i>
+            </div>
+            <div class="text-sm font-medium text-ink mb-1">Gravitation Constant</div>
+            <div class="font-mono text-xs text-ink-muted">6.674 × 10⁻¹¹ m³·kg⁻¹·s⁻²</div>
+          </button>
+
+          <button type="button" onclick="copyValue('1.380649e-23', 'Boltzmann constant (k_B)')" class="group text-left rounded-xl border border-rule bg-paper-card hover:border-cobalt p-5 transition-all cursor-pointer">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-lg font-semibold text-cobalt">k_B</span>
+              <i data-lucide="copy" class="w-4 h-4 text-ink-subtle group-hover:text-cobalt transition-colors"></i>
+            </div>
+            <div class="text-sm font-medium text-ink mb-1">Boltzmann Constant</div>
+            <div class="font-mono text-xs text-ink-muted">1.381 × 10⁻²³ J/K</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         FOUR LEARNING TRACKS (Mirrors 4-Column Pillar Grid of Ref HTML)
+    ========================================================== -->
+    <section id="tracks" class="py-20 sm:py-24 bg-paper-soft border-t border-rule">
+      <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8">
+        <div class="reveal-item text-center max-w-xl mx-auto mb-14">
+          <span class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.14em] text-cobalt mb-3">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span>Structured Tracks</span>
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-semibold tracking-[-0.025em] text-ink">
+            Four pillars of classical &amp; modern physics
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <div class="reveal-item rounded-2xl border border-rule bg-paper-card p-6 flex flex-col justify-between gap-10">
+            <div>
+              <h3 class="text-lg font-semibold text-ink mb-2">Classical Mechanics</h3>
+              <p class="text-sm text-ink-muted leading-relaxed">Kinematics, Newtonian dynamics, Lagrangian formalism, and orbital motion.</p>
+            </div>
+            <div class="flex items-center justify-between">
+              <i data-lucide="orbit" class="w-5 h-5 text-cobalt"></i>
+              <span class="font-mono text-base font-semibold text-ink-subtle">01</span>
+            </div>
+          </div>
+
+          <div class="reveal-item delay-100 rounded-2xl border border-rule bg-paper-card p-6 flex flex-col justify-between gap-10">
+            <div>
+              <h3 class="text-lg font-semibold text-ink mb-2">Electromagnetism</h3>
+              <p class="text-sm text-ink-muted leading-relaxed">Electrostatics, magnetic fields, induction, and Maxwell's wave equations.</p>
+            </div>
+            <div class="flex items-center justify-between">
+              <i data-lucide="zap" class="w-5 h-5 text-cobalt"></i>
+              <span class="font-mono text-base font-semibold text-ink-subtle">02</span>
+            </div>
+          </div>
+
+          <div class="reveal-item delay-200 rounded-2xl border border-rule bg-paper-card p-6 flex flex-col justify-between gap-10">
+            <div>
+              <h3 class="text-lg font-semibold text-ink mb-2">Quantum &amp; Modern</h3>
+              <p class="text-sm text-ink-muted leading-relaxed">Wave-particle duality, Schrödinger equation, spin, and special relativity.</p>
+            </div>
+            <div class="flex items-center justify-between">
+              <i data-lucide="atom" class="w-5 h-5 text-cobalt"></i>
+              <span class="font-mono text-base font-semibold text-ink-subtle">03</span>
+            </div>
+          </div>
+
+          <div class="reveal-item delay-300 rounded-2xl border border-rule bg-paper-card p-6 flex flex-col justify-between gap-10">
+            <div>
+              <h3 class="text-lg font-semibold text-ink mb-2">Thermo &amp; Optics</h3>
+              <p class="text-sm text-ink-muted leading-relaxed">Laws of thermodynamics, statistical entropy, interference, and refraction.</p>
+            </div>
+            <div class="flex items-center justify-between">
+              <i data-lucide="sun" class="w-5 h-5 text-cobalt"></i>
+              <span class="font-mono text-base font-semibold text-ink-subtle">04</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="flowing-physics-line" aria-hidden="true"></div>
+
+    <!-- FOOTER -->
+    <footer class="bg-paper py-16">
+      <div class="max-w-6xl mx-auto px-5 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded-full bg-cobalt text-white inline-flex items-center justify-center">
+            <i data-lucide="atom" class="w-3.5 h-3.5"></i>
+          </span>
+          <span class="text-sm font-semibold text-ink">Kinetics Physics Hub</span>
+          <span class="text-xs text-ink-subtle ml-2">&copy; 2026</span>
+        </div>
+
+        <div class="flex items-center gap-6 text-sm text-ink-muted">
+          <a href="#resources" class="hover:text-ink transition-colors">Resources</a>
+          <a href="#demos" class="hover:text-ink transition-colors">Demo Pages</a>
+          <a href="#constants" class="hover:text-ink transition-colors">Constants</a>
+          <a href="#top" class="inline-flex items-center gap-1 hover:text-cobalt transition-colors">
+            <span>Top</span>
+            <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+          </a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- =========================================================
+       COMMAND SEARCH MODAL (⌘K)
+  ========================================================== -->
+  <div id="search-modal" class="hidden fixed inset-0 z-[70] bg-ink/35 backdrop-blur-sm flex items-start justify-center pt-[12vh] px-4">
+    <div class="w-full max-w-2xl rounded-2xl border border-rule bg-paper-card shadow-2xl overflow-hidden">
+      <div class="flex items-center gap-3 px-5 py-4 border-b border-rule">
+        <i data-lucide="search" class="w-5 h-5 text-cobalt shrink-0"></i>
+        <input 
+          id="search-input" 
+          type="text" 
+          placeholder="Search equations, demo pages, topics (e.g., wave, maxwell, quantum)..." 
+          class="w-full bg-transparent border-0 p-0 text-sm sm:text-base text-ink placeholder:text-ink-subtle focus:ring-0 focus:outline-none"
+        />
+        <button type="button" onclick="closeSearchModal()" class="rounded-lg border border-rule bg-paper-soft px-2 py-1 font-mono text-[11px] text-ink-muted hover:text-ink">
+          ESC
+        </button>
+      </div>
+      <div id="search-results" class="max-h-[55vh] overflow-y-auto p-3 space-y-1">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       INTERACTIVE DEMO PAGE MODAL VIEWER
+  ========================================================== -->
+  <div id="demo-modal" class="hidden fixed inset-0 z-[80] bg-ink/40 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-3xl max-h-[90vh] rounded-2xl border border-rule bg-paper-card shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-rule bg-paper">
+        <div>
+          <span id="demo-modal-path" class="font-mono text-[11px] font-medium text-cobalt uppercase tracking-wider">demo/page.html</span>
+          <h3 id="demo-modal-title" class="text-lg font-semibold text-ink">Interactive Demo</h3>
+        </div>
+        <button type="button" onclick="closeDemoModal()" class="kinetics-circle-btn w-9 h-9 rounded-full inline-flex items-center justify-center text-ink">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="demo-modal-body" class="p-6 overflow-y-auto flex-1">
+        <!-- Dynamic Interactive HTML Demo Content -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast-msg" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[90] pointer-events-none opacity-0 translate-y-4">
+    <div class="rounded-full bg-ink text-paper px-5 py-2.5 text-sm font-medium shadow-xl flex items-center gap-2">
+      <i data-lucide="check-circle-2" class="w-4 h-4 text-blue-300"></i>
+      <span id="toast-text">Copied</span>
+    </div>
+  </div>
+
+  <script>
+    // Initialize Lucide icons
+    lucide.createIcons();
+
+    // ---------------------------------------------------------
+    // 1. Curated Physics Resources Dataset
+    // ---------------------------------------------------------
+    const resources = [
+      {
+        title: "Newtonian Mechanics & Energy",
+        category: "Mechanics",
+        type: "Guide",
+        equation: "F = dp/dt",
+        desc: "Comprehensive notes covering free-body diagrams, work-energy theorem, and conservation laws.",
+        actionLabel: "Open Projectile Lab",
+        demoId: "projectile",
+        icon: "move-up-right"
+      },
+      {
+        title: "Maxwell's Equations Handbook",
+        category: "Electromagnetism",
+        type: "Cheat Sheet",
+        equation: "∇ · E = ρ / ε₀",
+        desc: "Visual breakdown of Gauss, Faraday, and Ampère-Maxwell laws in both integral and differential forms.",
+        actionLabel: "Copy Equation",
+        copyText: "∇·E = ρ/ε₀, ∇·B = 0, ∇×E = -∂B/∂t, ∇×B = μ₀J + μ₀ε₀∂E/∂t",
+        icon: "zap"
+      },
+      {
+        title: "Wave Superposition & Beats",
+        category: "Optics",
+        type: "Demo Page",
+        equation: "Δf = |f₁ - f₂|",
+        desc: "Interactive wave builder showing constructive interference, nodes, and standing wave envelopes.",
+        actionLabel: "Launch Wave Demo",
+        demoId: "wave",
+        icon: "activity"
+      },
+      {
+        title: "Schrödinger Equation Basics",
+        category: "Quantum",
+        type: "Notes",
+        equation: "iħ ∂ψ/∂t = Ĥψ",
+        desc: "Step-by-step introduction to wavefunctions, probability density, and the particle in a 1D box.",
+        actionLabel: "Copy Equation",
+        copyText: "iħ ∂ψ/∂t = Ĥψ",
+        icon: "atom"
+      },
+      {
+        title: "Simple Harmonic Motion & Pendulums",
+        category: "Mechanics",
+        type: "Demo Page",
+        equation: "T = 2π√(L/g)",
+        desc: "Small-angle approximation notes paired with a multi-planet oscillation period calculator.",
+        actionLabel: "Open Pendulum Lab",
+        demoId: "pendulum",
+        icon: "timer"
+      },
+      {
+        title: "Ideal Gas & Thermodynamic Cycles",
+        category: "Thermo",
+        type: "Interactive Note",
+        equation: "PV = nRT",
+        desc: "Isothermal, adiabatic, and Carnot cycle summaries with an instant pressure solver.",
+        actionLabel: "Open Gas Guide",
+        demoId: "gas",
+        icon: "flame"
+      }
+    ];
+
+    const resourceGrid = document.getElementById('resource-grid');
+    let activeCategory = 'All';
+
+    function renderResources(filter = 'All') {
+      activeCategory = filter;
+      const filtered = filter === 'All'
+        ? resources
+        : resources.filter(r => r.category === filter);
+
+      resourceGrid.innerHTML = filtered.map(r => `
+        <article class="resource-card rounded-2xl border border-rule bg-paper-card p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-4">
+              <span class="inline-flex items-center gap-1.5 rounded-full bg-cobalt-light border border-cobalt-border px-2.5 py-0.5 text-[11px] font-semibold text-cobalt">
+                ${r.category}
+              </span>
+              <span class="font-mono text-[11px] text-ink-subtle">${r.type}</span>
+            </div>
+            <h3 class="text-lg font-semibold text-ink mb-2">${r.title}</h3>
+            <p class="text-sm text-ink-muted leading-relaxed mb-4">${r.desc}</p>
+            <div class="inline-block rounded-lg bg-paper-soft border border-rule px-3 py-1.5 font-mono text-xs text-ink font-medium">
+              ${r.equation}
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-rule flex items-center justify-between">
+            ${r.demoId
+              ? `<button type="button" onclick="openDemo('${r.demoId}')" class="inline-flex items-center gap-1.5 text-sm font-medium text-cobalt hover:underline cursor-pointer">
+                   <span>${r.actionLabel}</span>
+                   <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                 </button>`
+              : `<button type="button" onclick="copyValue('${r.copyText.replace(/'/g, "\\'")}', '${r.title}')" class="inline-flex items-center gap-1.5 text-sm font-medium text-ink hover:text-cobalt cursor-pointer">
+                   <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                   <span>${r.actionLabel}</span>
+                 </button>`
+            }
+          </div>
+        </article>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    renderResources('All');
+
+    // Filter chip click handlers
+    document.querySelectorAll('.filter-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderResources(btn.dataset.filter);
+      });
+    });
+
+    window.quickFilter = function(category) {
+      document.getElementById('resources').scrollIntoView({ behavior: 'smooth' });
+      const targetBtn = Array.from(document.querySelectorAll('.filter-chip')).find(b => b.dataset.filter === category);
+      if (targetBtn) targetBtn.click();
+    };
+
+    // ---------------------------------------------------------
+    // 2. Rotating Hero Formula Line
+    // ---------------------------------------------------------
+    const formulas = [
+      'F = ma  •  Classical Mechanics',
+      '∇ × E = −∂B/∂t  •  Electromagnetism',
+      'iħ ∂ψ/∂t = Ĥψ  •  Quantum Mechanics',
+      'PV = nRT  •  Thermodynamics',
+      'E² = (pc)² + (mc²)²  •  Relativity'
+    ];
+    let fIdx = 0;
+    const fEl = document.getElementById('dynamic-formula');
+    setInterval(() => {
+      if (!fEl) return;
+      fIdx = (fIdx + 1) % formulas.length;
+      fEl.classList.remove('phrase-animate');
+      void fEl.offsetWidth;
+      fEl.textContent = formulas[fIdx];
+      fEl.classList.add('phrase-animate');
+    }, 3200);
+
+    // ---------------------------------------------------------
+    // 3. Scroll Reveal Observer
+    // ---------------------------------------------------------
+    const observer = new IntersectionObserver((entries, obs) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('is-visible');
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.reveal-item').forEach(el => observer.observe(el));
+
+    // ---------------------------------------------------------
+    // 4. Mobile Menu Toggle
+    // ---------------------------------------------------------
+    const mobileDrawer = document.getElementById('mobile-drawer');
+    document.getElementById('mobile-menu-btn')?.addEventListener('click', () => mobileDrawer.classList.remove('hidden'));
+    document.getElementById('mobile-close-btn')?.addEventListener('click', () => mobileDrawer.classList.add('hidden'));
+    document.querySelectorAll('.mobile-nav-link').forEach(l => l.addEventListener('click', () => mobileDrawer.classList.add('hidden')));
+
+    // ---------------------------------------------------------
+    // 5. Command Search Modal (⌘K / Ctrl+K)
+    // ---------------------------------------------------------
+    const searchModal = document.getElementById('search-modal');
+    const searchInput = document.getElementById('search-input');
+    const searchResults = document.getElementById('search-results');
+
+    const searchableItems = [
+      ...resources.map(r => ({
+        title: r.title,
+        subtitle: `${r.category} • ${r.equation}`,
+        type: r.type,
+        action: () => r.demoId ? openDemo(r.demoId) : copyValue(r.copyText, r.title)
+      })),
+      { title: "Projectile Motion Simulator", subtitle: "Live HTML Canvas Demo", type: "Demo Page", action: () => openDemo('projectile') },
+      { title: "Harmonic Wave Superposition", subtitle: "Live HTML Canvas Demo", type: "Demo Page", action: () => openDemo('wave') },
+      { title: "Simple Pendulum Lab", subtitle: "Multi-planet period calculator", type: "Demo Page", action: () => openDemo('pendulum') },
+      { title: "Ideal Gas & Entropy Guide", subtitle: "Interactive PV = nRT note", type: "Demo Page", action: () => openDemo('gas') }
+    ];
+
+    function renderSearchResults(query = '') {
+      const q = query.trim().toLowerCase();
+      const matches = q
+        ? searchableItems.filter(i => (i.title + ' ' + i.subtitle).toLowerCase().includes(q))
+        : searchableItems.slice(0, 6);
+
+      if (matches.length === 0) {
+        searchResults.innerHTML = `<div class="py-10 text-center text-sm text-ink-subtle">No physics resources match "${query}".</div>`;
+        return;
+      }
+
+      searchResults.innerHTML = matches.map((item, idx) => `
+        <button 
+          type="button" 
+          data-idx="${idx}"
+          class="search-result-btn w-full flex items-center justify-between gap-3 rounded-xl px-4 py-3 text-left hover:bg-cobalt-light transition-colors cursor-pointer"
+        >
+          <div>
+            <div class="text-sm font-semibold text-ink">${item.title}</div>
+            <div class="font-mono text-xs text-ink-muted">${item.subtitle}</div>
+          </div>
+          <span class="shrink-0 rounded-full border border-rule bg-paper px-2.5 py-0.5 text-[10px] font-medium text-ink-muted">${item.type}</span>
+        </button>
+      `).join('');
+
+      document.querySelectorAll('.search-result-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = matches[Number(btn.dataset.idx)];
+          closeSearchModal();
+          item.action();
+        });
+      });
+    }
+
+    window.openSearchModal = function() {
+      searchModal.classList.remove('hidden');
+      searchInput.value = '';
+      renderSearchResults('');
+      setTimeout(() => searchInput.focus(), 40);
+    };
+
+    window.closeSearchModal = function() {
+      searchModal.classList.add('hidden');
+    };
+
+    searchInput.addEventListener('input', e => renderSearchResults(e.target.value));
+    searchModal.addEventListener('click', e => {
+      if (e.target === searchModal) closeSearchModal();
+    });
+
+    document.addEventListener('keydown', e => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        openSearchModal();
+      } else if (e.key === 'Escape') {
+        closeSearchModal();
+        closeDemoModal();
+      }
+    });
+
+    // ---------------------------------------------------------
+    // 6. Interactive Demo HTML Pages Viewer
+    // ---------------------------------------------------------
+    const demoModal = document.getElementById('demo-modal');
+    const demoPath = document.getElementById('demo-modal-path');
+    const demoTitle = document.getElementById('demo-modal-title');
+    const demoBody = document.getElementById('demo-modal-body');
+
+    window.closeDemoModal = function() {
+      demoModal.classList.add('hidden');
+    };
+
+    demoModal.addEventListener('click', e => {
+      if (e.target === demoModal) closeDemoModal();
+    });
+
+    window.openDemo = function(id) {
+      demoModal.classList.remove('hidden');
+
+      if (id === 'projectile') {
+        demoPath.textContent = 'demo/kinematics-lab.html';
+        demoTitle.textContent = 'Projectile Motion Simulator';
+        demoBody.innerHTML = `
+          <div class="space-y-5">
+            <div class="rounded-xl border border-rule bg-paper-soft overflow-hidden">
+              <canvas id="proj-canvas" class="w-full h-56 block"></canvas>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="block">
+                <div class="flex justify-between text-xs font-medium text-ink mb-1">
+                  <span>Initial Velocity (v₀)</span>
+                  <span id="vel-val" class="font-mono text-cobalt">24 m/s</span>
+                </div>
+                <input id="vel-slider" type="range" min="10" max="40" value="24" class="w-full accent-cobalt" />
+              </label>
+              <label class="block">
+                <div class="flex justify-between text-xs font-medium text-ink mb-1">
+                  <span>Launch Angle (θ)</span>
+                  <span id="ang-val" class="font-mono text-cobalt">45°</span>
+                </div>
+                <input id="ang-slider" type="range" min="15" max="75" value="45" class="w-full accent-cobalt" />
+              </label>
+            </div>
+            <div class="grid grid-cols-3 gap-3 pt-2">
+              <div class="rounded-xl border border-rule bg-paper p-3 text-center">
+                <div class="text-[11px] text-ink-subtle uppercase">Range</div>
+                <div id="out-range" class="font-mono text-sm font-semibold text-ink mt-0.5">—</div>
+              </div>
+              <div class="rounded-xl border border-rule bg-paper p-3 text-center">
+                <div class="text-[11px] text-ink-subtle uppercase">Max Height</div>
+                <div id="out-height" class="font-mono text-sm font-semibold text-ink mt-0.5">—</div>
+              </div>
+              <div class="rounded-xl border border-rule bg-paper p-3 text-center">
+                <div class="text-[11px] text-ink-subtle uppercase">Flight Time</div>
+                <div id="out-time" class="font-mono text-sm font-semibold text-ink mt-0.5">—</div>
+              </div>
+            </div>
+          </div>
+        `;
+        initProjectileDemo();
+      } else if (id === 'wave') {
+        demoPath.textContent = 'demo/wave-interference.html';
+        demoTitle.textContent = 'Harmonic Wave Superposition';
+        demoBody.innerHTML = `
+          <div class="space-y-5">
+            <div class="rounded-xl border border-rule bg-paper-soft overflow-hidden">
+              <canvas id="wave-canvas" class="w-full h-56 block"></canvas>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="block">
+                <div class="flex justify-between text-xs font-medium text-ink mb-1">
+                  <span>Wave 2 Frequency</span>
+                  <span id="freq-val" class="font-mono text-cobalt">3.0 Hz</span>
+                </div>
+                <input id="freq-slider" type="range" min="1" max="6" step="0.5" value="3" class="w-full accent-cobalt" />
+              </label>
+              <label class="block">
+                <div class="flex justify-between text-xs font-medium text-ink mb-1">
+                  <span>Phase Shift (φ)</span>
+                  <span id="phase-val" class="font-mono text-cobalt">0.0 rad</span>
+                </div>
+                <input id="phase-slider" type="range" min="0" max="6.28" step="0.2" value="0" class="w-full accent-cobalt" />
+              </label>
+            </div>
+            <p class="text-xs text-ink-muted">The solid <span class="text-cobalt font-semibold">cobalt line</span> shows the combined superposition of the two dashed harmonic waves.</p>
+          </div>
+        `;
+        initWaveDemo();
+      } else if (id === 'pendulum') {
+        demoPath.textContent = 'demo/pendulum-period.html';
+        demoTitle.textContent = 'Simple Pendulum Period Lab';
+        demoBody.innerHTML = `
+          <div class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <label class="block">
+                <div class="flex justify-between text-xs font-medium text-ink mb-1">
+                  <span>String Length (L)</span>
+                  <span id="len-val" class="font-mono text-cobalt">1.5 m</span>
+                </div>
+                <input id="len-slider" type="range" min="0.2" max="5" step="0.1" value="1.5" class="w-full accent-cobalt" />
+              </label>
+              <label class="block">
+                <span class="block text-xs font-medium text-ink mb-1">Gravity Environment</span>
+                <select id="grav-select" class="w-full rounded-xl border border-rule bg-paper text-sm text-ink">
+                  <option value="9.81">Earth (9.81 m/s²)</option>
+                  <option value="1.62">Moon (1.62 m/s²)</option>
+                  <option value="3.72">Mars (3.72 m/s²)</option>
+                  <option value="24.79">Jupiter (24.79 m/s²)</option>
+                </select>
+              </label>
+            </div>
+            <div class="rounded-2xl border border-cobalt-border bg-cobalt-light p-6 text-center">
+              <div class="text-xs font-semibold uppercase tracking-wider text-cobalt mb-1">Oscillation Period (T)</div>
+              <div id="pend-out" class="font-mono text-4xl font-semibold text-ink">2.46 s</div>
+              <div class="font-mono text-xs text-ink-muted mt-2">T = 2π √(L / g)</div>
+            </div>
+          </div>
+        `;
+        const calc = () => {
+          const L = parseFloat(document.getElementById('len-slider').value);
+          const g = parseFloat(document.getElementById('grav-select').value);
+          document.getElementById('len-val').textContent = L.toFixed(1) + ' m';
+          const T = 2 * Math.PI * Math.sqrt(L / g);
+          document.getElementById('pend-out').textContent = T.toFixed(2) + ' s';
+        };
+        document.getElementById('len-slider').addEventListener('input', calc);
+        document.getElementById('grav-select').addEventListener('change', calc);
+        calc();
+      } else if (id === 'gas') {
+        demoPath.textContent = 'demo/ideal-gas-notes.html';
+        demoTitle.textContent = 'Ideal Gas & Entropy Guide';
+        demoBody.innerHTML = `
+          <div class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+              <label class="block">
+                <span class="block text-xs font-medium text-ink mb-1">Moles (n)</span>
+                <input id="gas-n" type="number" step="0.1" value="1.0" class="w-full rounded-xl border border-rule bg-paper text-sm font-mono text-ink" />
+              </label>
+              <label class="block">
+                <span class="block text-xs font-medium text-ink mb-1">Temp (K)</span>
+                <input id="gas-t" type="number" value="300" class="w-full rounded-xl border border-rule bg-paper text-sm font-mono text-ink" />
+              </label>
+              <label class="block">
+                <span class="block text-xs font-medium text-ink mb-1">Volume (L)</span>
+                <input id="gas-v" type="number" step="0.5" value="22.4" class="w-full rounded-xl border border-rule bg-paper text-sm font-mono text-ink" />
+              </label>
+            </div>
+            <div class="rounded-2xl border border-cobalt-border bg-cobalt-light p-6 text-center">
+              <div class="text-xs font-semibold uppercase tracking-wider text-cobalt mb-1">Calculated Pressure (P)</div>
+              <div id="gas-out" class="font-mono text-4xl font-semibold text-ink">1.10 atm</div>
+              <div class="font-mono text-xs text-ink-muted mt-2">Using R = 0.08206 L·atm·K⁻¹·mol⁻¹</div>
+            </div>
+          </div>
+        `;
+        const calcGas = () => {
+          const n = parseFloat(document.getElementById('gas-n').value) || 0;
+          const T = parseFloat(document.getElementById('gas-t').value) || 0;
+          const V = parseFloat(document.getElementById('gas-v').value) || 1;
+          const P = (n * 0.082057 * T) / V;
+          document.getElementById('gas-out').textContent = P.toFixed(2) + ' atm';
+        };
+        ['gas-n', 'gas-t', 'gas-v'].forEach(gid => document.getElementById(gid).addEventListener('input', calcGas));
+        calcGas();
+      }
+    };
+
+    function initProjectileDemo() {
+      const canvas = document.getElementById('proj-canvas');
+      const ctx = canvas.getContext('2d');
+      const velSlider = document.getElementById('vel-slider');
+      const angSlider = document.getElementById('ang-slider');
+
+      function draw() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        const v0 = parseFloat(velSlider.value);
+        const deg = parseFloat(angSlider.value);
+        const rad = deg * Math.PI / 180;
+        const g = 9.81;
+
+        document.getElementById('vel-val').textContent = `${v0} m/s`;
+        document.getElementById('ang-val').textContent = `${deg}°`;
+
+        const tFlight = (2 * v0 * Math.sin(rad)) / g;
+        const range = (v0 * v0 * Math.sin(2 * rad)) / g;
+        const hMax = (v0 * v0 * Math.pow(Math.sin(rad), 2)) / (2 * g);
+
+        document.getElementById('out-range').textContent = range.toFixed(1) + ' m';
+        document.getElementById('out-height').textContent = hMax.toFixed(1) + ' m';
+        document.getElementById('out-time').textContent = tFlight.toFixed(2) + ' s';
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Baseline
+        const pad = 28;
+        ctx.strokeStyle = '#D6D4CC';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(pad, canvas.height - pad);
+        ctx.lineTo(canvas.width - pad, canvas.height - pad);
+        ctx.stroke();
+
+        // Scale to fit nicely
+        const scaleX = (canvas.width - pad * 2) / 165;
+        const scaleY = (canvas.height - pad * 2) / 80;
+
+        ctx.strokeStyle = '#1E40AF';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        const steps = 80;
+        for (let i = 0; i <= steps; i++) {
+          const t = (tFlight * i) / steps;
+          const x = pad + v0 * Math.cos(rad) * t * scaleX;
+          const y = canvas.height - pad - (v0 * Math.sin(rad) * t - 0.5 * g * t * t) * scaleY;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      velSlider.addEventListener('input', draw);
+      angSlider.addEventListener('input', draw);
+      draw();
+    }
+
+    function initWaveDemo() {
+      const canvas = document.getElementById('wave-canvas');
+      const ctx = canvas.getContext('2d');
+      const fSlider = document.getElementById('freq-slider');
+      const pSlider = document.getElementById('phase-slider');
+
+      function draw() {
+        canvas.width = canvas.offsetWidth;
+        canvas.height = canvas.offsetHeight;
+        const f2 = parseFloat(fSlider.value);
+        const phi = parseFloat(pSlider.value);
+        document.getElementById('freq-val').textContent = `${f2.toFixed(1)} Hz`;
+        document.getElementById('phase-val').textContent = `${phi.toFixed(1)} rad`;
+
+        const w = canvas.width;
+        const mid = canvas.height / 2;
+        ctx.clearRect(0, 0, w, canvas.height);
+
+        // Center axis
+        ctx.strokeStyle = '#D6D4CC';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, mid);
+        ctx.lineTo(w, mid);
+        ctx.stroke();
+
+        // Component wave 1 (subtle dashed)
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = '#9CA3AF';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const t = (x / w) * Math.PI * 4;
+          const y = mid - Math.sin(t * 2) * 28;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Superposition wave (Cobalt solid)
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#1E40AF';
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        for (let x = 0; x < w; x++) {
+          const t = (x / w) * Math.PI * 4;
+          const y = mid - (Math.sin(t * 2) + Math.sin(t * f2 + phi)) * 28;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      fSlider.addEventListener('input', draw);
+      pSlider.addEventListener('input', draw);
+      draw();
+    }
+
+    // ---------------------------------------------------------
+    // 7. Toast & Safe Clipboard Copy
+    // ---------------------------------------------------------
+    let toastTimer = null;
+    window.showToast = function(msg) {
+      const toast = document.getElementById('toast-msg');
+      document.getElementById('toast-text').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-4');
+      toast.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', 'translate-y-4');
+      }, 2400);
+    };
+
+    window.copyValue = function(val, label) {
+      const ta = document.createElement('textarea');
+      ta.value = val;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Copied ${label}`);
+      } catch (e) {
+        showToast(`${label}: ${val}`);
+      }
+      document.body.removeChild(ta);
+    };
+  </script>
+</body>
+</html>
